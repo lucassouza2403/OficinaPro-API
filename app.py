@@ -11,7 +11,7 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db = SQLAlchemy(app)
 
 
-# ---------- Modelos ----------
+# - Modelos ----------
 
 class Cliente(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -57,6 +57,13 @@ def listar_clientes():
     clientes = db.session.execute(db.select(Cliente)).scalars().all()
     return jsonify([cliente_para_dict(c) for c in clientes])
 
+@app.route("/clientes/<int:id>", methods=["GET"])
+def buscar_cliente(id):
+    cliente = db.session.get(Cliente, id)
+    if cliente is None:
+        return jsonify({"erro":"Cliente nao existe"}), 404
+
+    return jsonify(cliente_para_dict(cliente))
 
 # Cria as tabelas depois que todos os modelos foram definidos
 with app.app_context():
